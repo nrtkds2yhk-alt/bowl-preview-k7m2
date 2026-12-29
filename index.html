@@ -12,7 +12,7 @@
 <body><div id="unlock"><img src="./apple-touch-icon.png?v=bowl1" alt=""><h1>有一碗</h1><p id="msg">请用手机相机扫描专属二维码，或粘贴完整的试玩链接。</p><progress hidden></progress><form><input type="password" autocomplete="off" placeholder="粘贴专属试玩链接" aria-label="专属试玩链接"><button>进入小屋</button></form></div>
 <script>
 (()=>{
- const parts=["pack-0.bin","pack-1.bin","pack-2.bin","pack-3.bin","pack-4.bin","pack-5.bin","pack-6.bin","pack-7.bin","pack-8.bin","pack-9.bin","pack-10.bin","pack-11.bin","pack-12.bin","pack-13.bin","pack-14.bin","pack-15.bin","pack-16.bin","pack-17.bin","pack-18.bin","pack-19.bin","pack-20.bin","pack-21.bin","pack-22.bin"];
+ const parts=["pack-0.bin","pack-1.bin","pack-2.bin","pack-3.bin","pack-4.bin","pack-5.bin","pack-6.bin","pack-7.bin","pack-8.bin","pack-9.bin","pack-10.bin","pack-11.bin","pack-12.bin","pack-13.bin","pack-14.bin","pack-15.bin","pack-16.bin","pack-17.bin","pack-18.bin","pack-19.bin","pack-20.bin","pack-21.bin","pack-22.bin","pack-23.bin","pack-24.bin","pack-25.bin","pack-26.bin","pack-27.bin","pack-28.bin","pack-29.bin","pack-30.bin","pack-31.bin","pack-32.bin","pack-33.bin","pack-34.bin","pack-35.bin"];
  const scope=new URL('./',location.href).href, slot='bowl-preview:'+scope;
  const message=document.querySelector('#msg'),progress=document.querySelector('progress'),form=document.querySelector('form'),field=form.querySelector('input');
  const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
