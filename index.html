@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101945"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="有一碗">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>有一碗</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=bowl1">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=bowl1">
+<meta name="referrer" content="no-referrer"><style id="opening">body{margin:0;background:#101945;color:#fff9dd;font:16px/1.6 system-ui;text-align:center}#unlock{max-width:21rem;margin:auto;padding:16dvh 22px 0}#unlock img{width:96px;image-rendering:pixelated}h1{font-size:24px}input,button{box-sizing:border-box;width:100%;padding:12px;border:3px solid #10143f;border-radius:7px;font-size:16px}button{background:#ffca26;color:#10143f;font-weight:bold}progress{accent-color:#ffca26;width:80%}</style>
+<body><div id="unlock"><img src="./apple-touch-icon.png?v=bowl1" alt=""><h1>有一碗</h1><p id="msg">请用手机相机扫描专属二维码，或粘贴完整的试玩链接。</p><progress hidden></progress><form><input type="password" autocomplete="off" placeholder="粘贴专属试玩链接" aria-label="专属试玩链接"><button>进入小屋</button></form></div>
+<script>
+(()=>{
+ const parts=["pack-0.bin","pack-1.bin","pack-2.bin","pack-3.bin","pack-4.bin","pack-5.bin","pack-6.bin","pack-7.bin","pack-8.bin","pack-9.bin","pack-10.bin","pack-11.bin","pack-12.bin","pack-13.bin","pack-14.bin","pack-15.bin","pack-16.bin","pack-17.bin","pack-18.bin","pack-19.bin","pack-20.bin","pack-21.bin","pack-22.bin"];
+ const scope=new URL('./',location.href).href, slot='bowl-preview:'+scope;
+ const message=document.querySelector('#msg'),progress=document.querySelector('progress'),form=document.querySelector('form'),field=form.querySelector('input');
+ const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ let saved;
+ try{saved=localStorage.getItem(slot)}catch{}
+ let prompt;
+ const capture=e=>{e.preventDefault();prompt=e};
+ window.addEventListener('beforeinstallprompt',capture);
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+ async function start(raw){
+  form.hidden=true;
+  let phase=0;
+  const token=raw.trim().split('#').pop();
+  try{
+   if(!/^[\w-]{43}$/.test(token))throw Error();
+   const k=await crypto.subtle.importKey('raw',decode(token),'AES-GCM',false,['decrypt']);
+   let cache;
+   try{cache=await caches.open('bowl-preview-v1:'+scope)}catch{}
+   let done=0, next=1;
+   progress.max=parts.length;progress.hidden=false;
+   message.textContent='正在打开小屋…';
+   async function get(i){
+    const url=parts[i];
+    let data;
+    for(let t=0;t<3;t++){
+     try{
+      const r=(!t&&await cache?.match(url))||await fetch(url,{cache:'no-store'});
+      if(!r.ok)throw Error();
+      data=new Uint8Array(await r.arrayBuffer());break
+     }catch{if(t===2)throw Error('network')}
+    }
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},k,data.subarray(12));
+    try{if(cache&&!await cache.match(url))await cache.put(url,new Response(data))}catch{}
+    progress.value=++done;
+    message.textContent='正在准备小屋 · '+Math.round(done*100/parts.length)+'%';
+    return JSON.parse(new TextDecoder().decode(plain))
+   }
+   const app=await get(0);
+   phase=1;
+   try{localStorage.setItem(slot,token)}catch{}
+   window.bundle={};
+   async function load(){
+    while(next<parts.length){
+     const chunk=await get(next++);
+     for(const [name,body] of Object.entries(chunk))window.bundle[name]=URL.createObjectURL(new Blob([decode(body)],{type:'image/png'}));
+    }
+   }
+   await Promise.all(Array.from({length:4},load));
+   const style=document.querySelector('#opening');style.textContent=app.style;
+   document.body.innerHTML=app.html;
+   window.removeEventListener('beforeinstallprompt',capture);
+   for(const code of app.scripts){const s=document.createElement('script');s.textContent=code;document.body.append(s)}
+   if(prompt)window.dispatchEvent(prompt);
+  }catch(e){
+   message.textContent=phase||e.message==='network'?'下载中断，请检查网络并刷新页面。':'请粘贴这次的完整专属链接，再试一次。';
+   progress.hidden=true;form.hidden=false
+  }
+ }
+ form.onsubmit=e=>{e.preventDefault();start(field.value)};
+ if(location.hash||saved)start(location.hash||saved)
+})();
+</script></body></html>
