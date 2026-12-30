@@ -63,6 +63,15 @@
    await Promise.all(Array.from({length:2},load));
    const style=document.querySelector('#opening');style.textContent=app.style;
    document.body.innerHTML=app.html;
+   // Safari fallback: resolve image readiness through load events when decode() is unreliable.
+   if (typeof Image!=='undefined') {
+    Image.prototype.decode=function(){
+     return new Promise((resolve,reject)=>{
+      if(this.complete){if(this.naturalWidth)resolve();else reject(new Error('image'))}
+      else {this.addEventListener('load',resolve,{once:true});this.addEventListener('error',()=>reject(new Error('image')),{once:true})}
+     })
+    };
+   }
    window.removeEventListener('beforeinstallprompt',capture);
    for(const code of app.scripts){const s=document.createElement('script');s.textContent=code;document.body.append(s)}
    if(prompt)window.dispatchEvent(prompt);
