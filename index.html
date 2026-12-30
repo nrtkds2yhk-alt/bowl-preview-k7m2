@@ -60,7 +60,7 @@
      for(const [name,body] of Object.entries(chunk))window.bundle[name]=URL.createObjectURL(new Blob([decode(body)],{type:'image/png'}));
     }
    }
-   await Promise.all(Array.from({length:4},load));
+   await Promise.all(Array.from({length:2},load));
    const style=document.querySelector('#opening');style.textContent=app.style;
    document.body.innerHTML=app.html;
    window.removeEventListener('beforeinstallprompt',capture);
