@@ -1,4 +1,4 @@
-const cacheName='bowl-preview-v1:'+self.registration.scope;
+const cacheName='bowl-preview-v2:'+self.registration.scope;
 const shell=['./','index.html','manifest.webmanifest','apple-touch-icon.png?v=bowl1','icon-192.png?v=bowl1','icon-512.png?v=bowl1'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
